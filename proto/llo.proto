@@ -1,0 +1,26 @@
+syntax = "proto3";
+package llo;
+
+option go_package = "github.com/1racker/local-llm-orchestrator/core/proto;proto";
+option python_package = "proto_llo";
+
+service AIWorker {
+    rpc Infer(InferRequest) returns (HealthResponse);
+    rpc Health(HealthRequest) returns (HealthResponse);
+}
+
+message InferRequest {
+    int64 job_id = 1;
+    string prompt = 2;
+    string model = 3;
+}
+
+message InferResponse {
+    int64 job_id = 1;
+    string result = 2;
+    bool ok = 3;
+    string error = 4;
+}
+
+message HealthRequest {}
+message HealthResponse { bool ok = 1; string msg = 2; }

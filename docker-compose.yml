@@ -1,0 +1,60 @@
+version: '3.9'
+services:
+  # Go Core Service (Orchestrator)
+  orchestrator:
+    build:
+      context: ./core
+      dockerfile: dockerfile
+    container_name: orchestrator
+    ports:
+      - "8080:8080" # Rest API
+      - "50051:50051" # gRPC
+    environment:
+      - DATABASE_URL=postgres://postgres@gb:5432/orchestrator?sslmode=disable
+      - AI_GRPC=ai_service:60051
+    depends_on:
+      - db
+      - ai_service
+    networks:
+      - orchestrator-net
+
+  # Python AI Service
+  ai_service:
+    build:
+      context: ./ai_service
+      dockerfile: dockerfile
+    container_name: ai_service
+    ports:
+      - "60051:60051" #gRPC
+    networks:
+      - orchestrator-net
+
+  # PostgreSQL Database
+  db:
+    image: postgres:15
+    container_name: orchestrator_db
+    environment:
+      POSTGRES_DB: orchestrator
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - orchestrator-net
+
+  # Redis
+  redis:
+    image: redis:7
+    container_name: orchestrator_redis
+    ports:
+      - "6739:6739"
+    networks:
+      - orchestrator-net
+
+networks:
+  orchestrator-net:
+
+volumes:
+  pg_data:
